@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}首页{% endblock %} · {{ config.APP_NAME }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  {% set endpoint = request.endpoint or '' %}
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="{{ url_for('citizen.home') }}">
+        <span class="brand-symbol" aria-hidden="true">民</span>
+        <span>{{ config.APP_NAME }}</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="{{ url_for('citizen.home') }}"{% if endpoint == 'citizen.home' %} aria-current="page"{% endif %}>首页</a>
+        <a href="{{ url_for('citizen.services') }}"{% if endpoint.startswith('citizen.service') %} aria-current="page"{% endif %}>服务事项</a>
+        <a href="{{ url_for('citizen.notices') }}"{% if endpoint.startswith('citizen.notice') %} aria-current="page"{% endif %}>公告资讯</a>
+        {% if g.user and g.user.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}"{% if endpoint.startswith('admin.') %} aria-current="page"{% endif %}>管理后台</a>
+        {% endif %}
+      </nav>
+      <div class="header-account">
+        {% if g.user %}
+          {% if g.user.role == 'citizen' %}
+            <a href="{{ url_for('citizen.account') }}">个人中心</a>
+          {% endif %}
+          <span class="account-name">{{ g.user.display_name }}</span>
+          <form method="post" action="{{ url_for('citizen.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="link-button">退出</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('citizen.login') }}">登录</a>
+          <a class="register-link" href="{{ url_for('citizen.register') }}">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell" id="main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {% if category in ['error', 'danger', 'warning'] %}notice-error{% else %}notice-success{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <strong>{{ config.APP_NAME }}</strong>
+      <nav aria-label="页脚导航">
+        <a href="{{ url_for('citizen.services') }}">全部事项</a>
+        <a href="{{ url_for('citizen.notices') }}">浏览公告</a>
+      </nav>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

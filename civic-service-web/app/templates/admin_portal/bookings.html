@@ -1,0 +1,22 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}预约记录{% endblock %}
+{% block portal %}
+<header class="page-header"><div><h1>预约记录</h1><p class="muted">按办理日期或状态筛选。打开记录可核对资料并处理申请。</p></div></header>
+<form class="panel filters" method="get" action="{{ url_for('admin.bookings') }}">
+  {{ ui.search('预约编号、联系人、账号名或服务', filters.q) }}
+  {% set status_options = [] %}
+  {% for label in statuses %}{% set _ = status_options.append((label, label)) %}{% endfor %}
+  {{ ui.select_filter('status', '预约状态', status_options, filters.status) }}
+  <label class="field">办理日期
+    <input type="date" name="visit_date" value="{{ filters.visit_date }}">
+    {% if date_invalid %}<small class="field-error">日期格式无效。请从日历选择办理日期。</small>{% endif %}
+  </label>
+  {{ ui.filter_buttons('admin.bookings') }}
+</form>
+<section class="panel stack">
+  {% with records=rows %}{% include "admin_portal/_bookings_table.html" %}{% endwith %}
+  {{ ui.pages('admin.bookings', filters, page, has_more) }}
+</section>
+{% endblock %}
+

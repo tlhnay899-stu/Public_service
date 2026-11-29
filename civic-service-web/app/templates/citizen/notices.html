@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}公告资讯{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>公告资讯</h1>
+  <p class="muted">查看便民服务安排与办事提醒。</p>
+</header>
+<form class="panel filters" method="get" action="{{ url_for('citizen.notices') }}" role="search">
+  <div class="field">
+    <label for="q">关键词</label>
+    <input type="search" id="q" name="q" maxlength="80" value="{{ q }}" placeholder="搜索公告标题或正文">
+  </div>
+  <button class="btn btn-primary" type="submit">查询公告</button>
+  {% if q %}<a class="btn" href="{{ url_for('citizen.notices') }}">清除筛选</a>{% endif %}
+</form>
+{% if notices %}
+  <div class="stack">
+    {% for notice in notices %}
+      <article class="card stack">
+        <div class="cluster">
+          <h2><a href="{{ url_for('citizen.notice_detail', notice_id=notice.id) }}">{{ notice.title }}</a></h2>
+          <time class="muted" datetime="{{ notice.published_at[:10] }}">{{ notice.published_at[:10] }}</time>
+        </div>
+        <p class="muted">{{ notice.body | truncate(100, true, '…') }}</p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">{{ "没有符合条件的公告。" if q else "暂无已发布的公告。" }}</div>
+{% endif %}
+{% endblock %}
+

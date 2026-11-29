@@ -1,0 +1,41 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}编辑账号{% endblock %}
+{% block portal %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.users') }}">用户管理</a> / 编辑账号</nav>
+<header class="page-header"><div><h1>编辑账号</h1><p class="muted">账号名 {{ existing.username }}</p></div></header>
+<form method="post" class="panel form-card stack">
+  {{ ui.csrf() }}
+  {{ ui.form_error(errors) }}
+  {{ ui.field(values, errors, 'display_name', '显示名', 24, true) }}
+  {% if existing.id == g.user.id %}
+    <input type="hidden" name="role" value="admin">
+    <input type="hidden" name="is_active" value="1">
+    <p class="muted">当前账号的管理员身份和启用状态由系统保护。</p>
+    {{ ui.field_error(errors, 'role') }}
+    {{ ui.field_error(errors, 'is_active') }}
+  {% else %}
+    <label class="field">账号角色
+      <select name="role">
+        {% for value, label in [('citizen', '市民'), ('admin', '管理员')] %}
+        <option value="{{ value }}"{% if value == values.role %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {{ ui.field_error(errors, 'role') }}
+    </label>
+    <label class="field">账号状态
+      <select name="is_active">
+        <option value="1"{% if values.is_active %} selected{% endif %}>启用</option>
+        <option value="0"{% if not values.is_active %} selected{% endif %}>停用</option>
+      </select>
+      {{ ui.field_error(errors, 'is_active') }}
+    </label>
+    <p class="muted">停用后该账号无法继续使用登录功能，已有预约和评价仍可查询。</p>
+  {% endif %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">保存账号</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.users') }}">返回列表</a>
+  </div>
+</form>
+{% endblock %}
+

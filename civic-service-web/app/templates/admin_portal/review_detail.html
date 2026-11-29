@@ -1,0 +1,28 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}评价详情{% endblock %}
+{% block portal %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.reviews') }}">服务评价</a> / 评价详情</nav>
+<header class="page-header">
+  <div><h1>{{ review.service_name }}的评价</h1><p class="muted">{{ review.rating }} / 5 分</p></div>
+  {{ ui.status('公开', 'success') if review.is_visible else ui.status('已隐藏') }}
+</header>
+<section class="panel stack">
+  <dl class="detail-grid">
+    <div><dt>评价账号</dt><dd>{{ review.display_name }}（{{ review.username }}）</dd></div>
+    <div><dt>关联预约</dt><dd><a href="{{ url_for('admin.booking_detail', number=review.number) }}">{{ review.number }}</a></dd></div>
+    <div><dt>评价时间</dt><dd>{{ review.created_at[:16]|replace('T', ' ') }}</dd></div>
+  </dl>
+  <h2>评价正文</h2>
+  <p class="prose">{{ review.body }}</p>
+  <div class="actions">
+    <form method="post" action="{{ url_for('admin.review_visibility', review_id=review.id) }}">
+      {{ ui.csrf() }}
+      <input type="hidden" name="is_visible" value="{{ 0 if review.is_visible else 1 }}">
+      <button class="btn {{ 'btn-secondary' if review.is_visible else 'btn-primary' }}" type="submit">{{ '隐藏评价' if review.is_visible else '恢复公开' }}</button>
+    </form>
+    <a class="btn btn-secondary" href="{{ url_for('admin.reviews') }}">返回列表</a>
+  </div>
+</section>
+{% endblock %}
+

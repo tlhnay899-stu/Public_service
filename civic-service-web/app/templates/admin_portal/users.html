@@ -1,0 +1,35 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}用户管理{% endblock %}
+{% block portal %}
+<header class="page-header"><div><h1>用户管理</h1><p class="muted">查询账号并调整其显示名、角色或启用状态。</p></div></header>
+<form class="panel filters" method="get" action="{{ url_for('admin.users') }}">
+  {{ ui.search('账号名或显示名', filters.q) }}
+  {{ ui.select_filter('role', '账号角色', [('citizen', '市民'), ('admin', '管理员')], filters.role) }}
+  {{ ui.select_filter('is_active', '账号状态', [('1', '已启用'), ('0', '已停用')], filters.is_active) }}
+  {{ ui.filter_buttons('admin.users') }}
+</form>
+<div class="panel stack">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">账号名</th><th scope="col">显示名</th><th scope="col">角色</th><th scope="col">状态</th><th scope="col">注册日期</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+      {% for item in rows %}
+      <tr>
+        <td><strong>{{ item.username }}</strong>{% if item.id == g.user.id %} <small class="muted">当前账号</small>{% endif %}</td>
+        <td>{{ item.display_name }}</td>
+        <td>{{ '管理员' if item.role == 'admin' else '市民' }}</td>
+        <td>{{ ui.status('已启用', 'success') if item.is_active else ui.status('已停用') }}</td>
+        <td>{{ item.created_at[:10] }}</td>
+        <td><a class="btn btn-secondary btn-small" href="{{ url_for('admin.edit_user', user_id=item.id) }}">编辑账号</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">暂无符合条件的用户。</p>{% endif %}
+  {{ ui.pages('admin.users', filters, page, has_more) }}
+</div>
+{% endblock %}
+

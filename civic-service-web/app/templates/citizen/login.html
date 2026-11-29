@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import csrf %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<section class="form-card stack">
+  <header class="page-header">
+    <h1>登录</h1>
+    {% if next_url %}<p class="muted">登录后继续刚才的操作。</p>{% endif %}
+  </header>
+  {% if errors.form %}<p class="notice notice-error" role="alert">{{ errors.form }}</p>{% endif %}
+  <form class="stack" method="post" action="{{ url_for('citizen.login') }}">
+    {{ csrf() }}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <div class="field">
+      <label for="username">账号</label>
+      <input id="username" name="username" value="{{ values.username }}" autocomplete="username" maxlength="24" required>
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" required>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">登录</button>
+      <a class="btn" href="{{ url_for('citizen.register', next=next_url) }}">注册市民账号</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

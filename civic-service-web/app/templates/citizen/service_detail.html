@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="当前位置"><a href="{{ url_for('citizen.services') }}">服务事项</a><span>{{ service.name }}</span></nav>
+<header class="page-header">
+ <div>
+  <div class="cluster">
+    <span class="badge">{{ service.category }}</span>
+    {% if service.is_bookable %}<span class="badge badge-success">可在线预约</span>{% else %}<span class="badge">办理指南</span>{% endif %}
+  </div>
+  <h1>{{ service.name }}</h1>
+  <p>{{ service.description }}</p>
+ </div>
+</header>
+<div class="grid grid-2">
+  <section class="card stack">
+    <h2>办理信息</h2>
+    <dl class="detail-grid">
+      <div><dt>办理地点</dt><dd>{{ service.location or "请咨询服务窗口" }}</dd></div>
+      <div><dt>办理时间</dt><dd>{{ service.hours or "以服务窗口通知为准" }}</dd></div>
+    </dl>
+    {% if service.is_bookable and (not g.user or g.user.role == 'citizen') %}
+      <a class="btn btn-primary" href="{{ url_for('citizen.new_booking', service_id=service.id) }}">开始预约</a>
+    {% elif service.is_bookable %}
+      <p class="muted">在线预约由市民账号办理。</p>
+    {% endif %}
+  </section>
+  <section class="card stack">
+    <h2>办理材料与步骤</h2>
+    {% if requirements %}
+      <h3>需要准备</h3>
+      <ul>{% for item in requirements %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if steps %}
+      <h3>办理步骤</h3>
+      <ol>{% for item in steps %}<li>{{ item }}</li>{% endfor %}</ol>
+    {% endif %}
+    {% if not requirements and not steps %}<p class="muted">此事项暂无补充办理说明。</p>{% endif %}
+  </section>
+</div>
+<section class="card stack" aria-labelledby="public-reviews">
+  <h2 id="public-reviews">近期服务评价</h2>
+  {% for review in reviews %}
+    <article class="stack">
+      <div class="cluster">
+        <strong>{{ review.rating }} / 5 分</strong>
+        <time class="muted" datetime="{{ review.created_at[:10] }}">{{ review.created_at[:10] }}</time>
+      </div>
+      <p class="preserve-lines">{{ review.body }}</p>
+    </article>
+  {% else %}
+    <p class="muted">暂无公开评价。</p>
+  {% endfor %}
+</section>
+{% endblock %}
+

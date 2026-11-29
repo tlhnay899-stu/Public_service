@@ -1,0 +1,59 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}{{ '编辑服务' if existing else '新增服务' }}{% endblock %}
+{% block portal %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.services') }}">服务事项</a> / {{ '编辑服务' if existing else '新增服务' }}</nav>
+<header class="page-header">
+  <div><h1>{{ '编辑服务' if existing else '新增服务' }}</h1>{% if existing %}<p class="muted">{{ existing.name }}</p>{% endif %}</div>
+</header>
+<form class="panel form-card stack" method="post">
+  {{ ui.csrf() }}
+  {{ ui.form_error(errors) }}
+  <h2>事项资料</h2>
+  <div class="grid grid-2">
+    {{ ui.field(values, errors, 'name', '服务名称', 80, true) }}
+    <label class="field">服务分类
+      <input name="category" list="service-categories" value="{{ values.get('category') or '' }}" placeholder="选择已有分类或填写新分类" maxlength="32" required{% if 'category' in errors %} aria-invalid="true" aria-describedby="category-error"{% endif %}>
+      <datalist id="service-categories">{% for item in categories %}<option value="{{ item.name }}"></option>{% endfor %}</datalist>
+      {{ ui.field_error(errors, 'category') }}
+    </label>
+  </div>
+  {{ ui.field(values, errors, 'description', '事项介绍', 1200, true, 4) }}
+  <div class="grid grid-2">
+    {{ ui.field(values, errors, 'location', '办理地点', 160) }}
+    {{ ui.field(values, errors, 'hours', '工作时间', 120) }}
+    {{ ui.field(values, errors, 'requirements', '办理材料（每行一项）', 1500, false, 4) }}
+    {{ ui.field(values, errors, 'steps', '办理步骤（每行一步）', 1500, false, 4) }}
+  </div>
+  <h2>预约设置</h2>
+  <label class="cluster"><input type="checkbox" name="is_bookable" value="1"{% if values.is_bookable %} checked{% endif %}>允许市民在线预约</label>
+  {{ ui.field_error(errors, 'is_bookable') }}
+  <p class="muted">开放预约时，至少设置一个开放星期和一个开始时间。调整设置后，已生成的预约继续沿用原时段。</p>
+  <fieldset class="field">
+    <legend>开放星期</legend>
+    <div class="cluster">
+      {% for day in weekdays %}
+      <label><input type="checkbox" name="weekdays" value="{{ loop.index0 }}"{% if (loop.index0|string) in values.weekdays %} checked{% endif %}> {{ day }}</label>
+      {% endfor %}
+    </div>
+    {{ ui.field_error(errors, 'weekdays') }}
+  </fieldset>
+  <label class="field">开放时段的开始时间
+    <input name="times" value="{{ values.times }}" placeholder="08:30, 09:10, 10:30" maxlength="300"{% if 'times' in errors %} aria-invalid="true" aria-describedby="times-error"{% endif %}>
+    {{ ui.field_error(errors, 'times') }}
+  </label>
+  <div class="grid grid-2">
+    {{ ui.field(values, errors, 'duration', '每个时段的分钟数', 4) }}
+    {{ ui.field(values, errors, 'capacity', '每个时段的预约名额', 4) }}
+  </div>
+  <label class="field">预约附加字段（可选，每行一项）
+    <textarea name="booking_fields" rows="4" maxlength="2800" aria-describedby="fields-help{% if 'booking_fields' in errors %} booking_fields-error{% endif %}"{% if 'booking_fields' in errors %} aria-invalid="true"{% endif %}>{{ values.booking_fields }}</textarea>
+    <small id="fields-help" class="muted">填写格式为「字段名|显示名|必填或选填|可选项」，例如 <code>department|科室|必填|全科,儿科</code>。第四项留空时，市民可自行输入。</small>
+    {{ ui.field_error(errors, 'booking_fields') }}
+  </label>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{{ '保存服务' if existing else '创建并上架' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.services') }}">返回列表</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import csrf, error %}
+{% block title %}在线预约{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="当前位置">
+  <a href="{{ url_for('citizen.services') }}">服务事项</a>
+  <a href="{{ url_for('citizen.service_detail', service_id=service.id) }}">{{ service.name }}</a>
+  <span>在线预约</span>
+</nav>
+<header class="page-header">
+  <div>
+    <h1>在线预约</h1>
+    <p>{{ service.name }}{% if service.location %} · {{ service.location }}{% endif %}</p>
+  </div>
+</header>
+
+{% if errors.form %}<p class="notice notice-error" role="alert">{{ errors.form }}</p>{% endif %}
+{% if not dates %}
+  <div class="empty">
+    <p>未来 14 天内暂无开放日期。</p>
+    <a class="btn" href="{{ url_for('citizen.service_detail', service_id=service.id) }}">返回事项详情</a>
+  </div>
+{% else %}
+<form class="form-card stack" method="post" action="{{ url_for('citizen.new_booking') }}">
+  {{ csrf() }}
+  <input type="hidden" name="service_id" value="{{ service.id }}">
+  <input type="hidden" name="slots_for" value="{{ values.visit_date }}">
+  <h2>选择预约时段</h2>
+  <div class="filters">
+    <div class="field">
+      <label for="visit_date">预约日期</label>
+      <select id="visit_date" name="visit_date" required {% if errors.visit_date %}aria-invalid="true" aria-describedby="visit_date-error"{% endif %}>
+        {% if values.visit_date not in dates %}<option value="" selected>请选择开放日期</option>{% endif %}
+        {% for date in dates %}
+          <option value="{{ date }}" {% if date == values.visit_date %}selected{% endif %}>{{ date }}</option>
+        {% endfor %}
+      </select>
+      {{ error(errors, 'visit_date') }}
+    </div>
+    <button class="btn" type="submit" name="action" value="refresh_slots" formnovalidate>更新可约时段</button>
+  </div>
+  {% if slots %}
+    <fieldset class="stack" {% if errors.slot %}aria-invalid="true" aria-describedby="slot-error"{% endif %}>
+      <legend>开始与结束时刻（{{ values.visit_date }}）</legend>
+      {% for item in slots %}
+        <label class="cluster">
+          <input type="radio" name="slot" value="{{ item.start }}" {% if item.booked or item.remaining <= 0 %}disabled{% endif %} {% if values.slot == item.start and not item.booked and item.remaining > 0 %}checked{% endif %} required>
+          <span>{{ item.start }}–{{ item.end }} · {{ "已预约过" if item.booked else ("已满额" if item.remaining <= 0 else "余 " ~ item.remaining ~ " 位") }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% else %}
+    <p class="muted">请选择日期并更新可约时段。</p>
+  {% endif %}
+  {{ error(errors, 'slot') }}
+
+  <h2>填写预约资料</h2>
+  <div class="grid grid-2">
+    <div class="field">
+      <label for="contact">联系人</label>
+      <input id="contact" name="contact" value="{{ values.contact }}" maxlength="24" autocomplete="name" required {% if errors.contact %}aria-invalid="true" aria-describedby="contact-error"{% endif %}>
+      {{ error(errors, 'contact') }}
+    </div>
+    <div class="field">
+      <label for="phone">手机号</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" value="{{ values.phone }}" pattern="1[0-9]{10}" maxlength="11" required {% if errors.phone %}aria-invalid="true" aria-describedby="phone-error"{% endif %}>
+      {{ error(errors, 'phone') }}
+    </div>
+    {% for item in configured_fields %}
+      <div class="field">
+        <label for="field-{{ item.name }}">{{ item.label }}{% if not item.required %}（选填）{% endif %}</label>
+        {% if item.options %}
+          <select id="field-{{ item.name }}" name="{{ item.name }}" {% if item.required %}required{% endif %} {% if errors.get(item.name) %}aria-invalid="true" aria-describedby="{{ item.name }}-error"{% endif %}>
+            <option value="">请选择</option>
+            {% for option in item.options %}
+              <option value="{{ option }}" {% if values[item.name] == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input id="field-{{ item.name }}" name="{{ item.name }}" value="{{ values[item.name] }}" maxlength="80" {% if item.required %}required{% endif %} {% if errors.get(item.name) %}aria-invalid="true" aria-describedby="{{ item.name }}-error"{% endif %}>
+        {% endif %}
+        {{ error(errors, item.name) }}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="field">
+    <label for="notes">补充说明（选填）</label>
+    <textarea id="notes" name="notes" maxlength="120" rows="3" {% if errors.notes %}aria-invalid="true" aria-describedby="notes-error"{% endif %}>{{ values.notes }}</textarea>
+    {{ error(errors, 'notes') }}
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" name="action" value="submit" {% if not slots or not (slots | selectattr("remaining", "gt", 0) | rejectattr("booked") | list) %}disabled{% endif %}>提交预约</button>
+    <a class="btn" href="{{ url_for('citizen.service_detail', service_id=service.id) }}">返回事项详情</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+

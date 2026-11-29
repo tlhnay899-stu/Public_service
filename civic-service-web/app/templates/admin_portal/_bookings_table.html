@@ -1,0 +1,23 @@
+{% import "admin_portal/_components.html" as ui %}
+{% if records %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">预约编号</th><th scope="col">服务</th><th scope="col">申请人</th><th scope="col">办理时段</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+    <tbody>
+    {% for item in records %}
+      <tr>
+        <td>{{ item.number }}</td>
+        <td>{{ item.service_name }}</td>
+        <td>{{ item.display_name }}<br><small class="muted">{{ item.username }}</small></td>
+        <td>{{ item.visit_date }}<br>{{ item.start_time }}–{{ item.end_time }}</td>
+        <td>{{ ui.booking_status(item.status) }}</td>
+        <td><a class="btn btn-secondary btn-small" href="{{ url_for('admin.booking_detail', number=item.number) }}">查看预约</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">暂无符合条件的预约记录。</p>
+{% endif %}
+

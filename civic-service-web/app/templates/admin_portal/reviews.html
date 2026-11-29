@@ -1,0 +1,35 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}服务评价管理{% endblock %}
+{% block portal %}
+<header class="page-header"><div><h1>服务评价</h1><p class="muted">按评分和公开状态查看评价，维护市民端的展示。</p></div></header>
+<form class="panel filters" method="get" action="{{ url_for('admin.reviews') }}">
+  {{ ui.search('评价内容、账号、服务或预约编号', filters.q) }}
+  {{ ui.select_filter('rating', '评分', [('1', '1 分'), ('2', '2 分'), ('3', '3 分'), ('4', '4 分'), ('5', '5 分')], filters.rating) }}
+  {{ ui.select_filter('is_visible', '公开状态', [('1', '公开'), ('0', '已隐藏')], filters.is_visible) }}
+  {{ ui.filter_buttons('admin.reviews') }}
+</form>
+<div class="panel stack">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">服务</th><th scope="col">评价人</th><th scope="col">评分</th><th scope="col">评价内容</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+      {% for item in rows %}
+      <tr>
+        <td><strong>{{ item.service_name }}</strong><br><small class="muted">{{ item.number }}</small></td>
+        <td>{{ item.display_name }}<br><small class="muted">{{ item.username }}</small></td>
+        <td>{{ item.rating }} / 5</td>
+        <td>{{ item.body|truncate(46, true) }}</td>
+        <td>{{ ui.status('公开', 'success') if item.is_visible else ui.status('已隐藏') }}</td>
+        <td><a class="btn btn-secondary btn-small" href="{{ url_for('admin.review_detail', review_id=item.id) }}">查看评价</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">暂无符合条件的评价。</p>{% endif %}
+  {{ ui.pages('admin.reviews', filters, page, has_more) }}
+</div>
+{% endblock %}
+

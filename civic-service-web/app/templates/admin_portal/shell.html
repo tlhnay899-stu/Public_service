@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-nav" aria-label="管理导航">
+    <p class="muted">管理后台</p>
+    {% set sections = [
+      ('admin.dashboard', '工作台', ['dashboard']),
+      ('admin.services', '服务事项', ['services', 'edit_service']),
+      ('admin.notices', '公告资讯', ['notices', 'edit_notice']),
+      ('admin.users', '用户管理', ['users', 'edit_user']),
+      ('admin.bookings', '预约记录', ['bookings', 'booking_detail']),
+      ('admin.reviews', '服务评价', ['reviews', 'review_detail'])
+    ] %}
+    {% set view = request.endpoint.split('.')[-1] %}
+    {% for endpoint, label, views in sections %}
+      <a href="{{ url_for(endpoint) }}"{% if view in views %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <a href="{{ url_for('citizen.home') }}">查看市民端 ↗</a>
+  </aside>
+  <div class="admin-content stack">
+    {% block portal %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+

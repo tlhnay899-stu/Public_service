@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import service_card %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>便民服务大厅</h1>
+    <p>查询办理事项，了解材料与地点。支持在线预约的事项可选择日期和时段。</p>
+    <form class="filters" method="get" action="{{ url_for('citizen.services') }}" role="search">
+      <div class="field">
+        <label for="home-search">搜索服务事项</label>
+        <input id="home-search" name="q" maxlength="80" placeholder="例如 门诊挂号、公交出行">
+      </div>
+      <button class="btn btn-primary" type="submit">搜索</button>
+    </form>
+  </div>
+  <div class="hero-side">
+    <h2>按分类浏览</h2>
+    <p class="muted">当前有 {{ service_count }} 项公开服务</p>
+    <div class="cluster">
+      {% for category in categories %}
+        <a class="btn btn-secondary btn-small" href="{{ url_for('citizen.services', category=category.name) }}">{{ category.name }}</a>
+      {% else %}
+        <p class="muted">暂无公开事项。</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="stack" aria-labelledby="featured">
+  <div class="section-heading cluster">
+    <h2 id="featured">在线预约事项</h2>
+    <a href="{{ url_for('citizen.services', method='book') }}">查看全部可预约事项</a>
+  </div>
+  <div class="grid grid-3">
+    {% for service in featured %}{{ service_card(service) }}{% else %}
+      <p class="empty">当前暂无在线预约事项。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="stack" aria-labelledby="latest">
+  <div class="section-heading cluster">
+    <h2 id="latest">最新公告</h2>
+    <a href="{{ url_for('citizen.notices') }}">查看全部公告</a>
+  </div>
+  <ul class="card stack">
+    {% for item in announcements %}
+      <li class="cluster">
+        <a href="{{ url_for('citizen.notice_detail', notice_id=item.id) }}">{{ item.title }}</a>
+        <time class="muted" datetime="{{ item.published_at[:10] }}">{{ item.published_at[:10] }}</time>
+      </li>
+    {% else %}
+      <li class="muted">暂无已发布的公告。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+

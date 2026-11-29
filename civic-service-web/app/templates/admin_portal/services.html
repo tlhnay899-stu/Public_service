@@ -1,0 +1,52 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}服务事项管理{% endblock %}
+{% block portal %}
+<header class="page-header">
+  <div><h1>服务事项</h1><p class="muted">维护办理说明、开放时段和预约名额。</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.edit_service') }}">新增服务</a>
+</header>
+<form class="panel filters" method="get" action="{{ url_for('admin.services') }}">
+  {{ ui.search('名称、编号或介绍', filters.q) }}
+  <label class="field">服务分类
+    <select name="category">
+      <option value="">全部</option>
+      {% for item in categories %}<option value="{{ item.name }}"{% if item.name == filters.category %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {{ ui.select_filter('is_active', '上架状态', [('1', '已上架'), ('0', '已下架')], filters.is_active) }}
+  {{ ui.select_filter('is_bookable', '办理方式', [('1', '可预约'), ('0', '办事指南')], filters.is_bookable) }}
+  {{ ui.filter_buttons('admin.services') }}
+</form>
+<div class="panel stack">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">服务名称</th><th scope="col">分类</th><th scope="col">办理方式</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        {% for item in rows %}
+        <tr>
+          <td><strong>{{ item.name }}</strong><br><small class="muted">{{ item.location or item.id }}</small></td>
+          <td>{{ item.category }}</td>
+          <td>{{ '可预约' if item.is_bookable else '办事指南' }}</td>
+          <td>{{ ui.status('已上架', 'success') if item.is_active else ui.status('已下架') }}</td>
+          <td>
+            <div class="cluster">
+              <a class="btn btn-secondary btn-small" href="{{ url_for('admin.edit_service', service_id=item.id) }}">编辑</a>
+              <form method="post" action="{{ url_for('admin.service_visibility', service_id=item.id) }}">
+                {{ ui.csrf() }}
+                <input type="hidden" name="is_active" value="{{ 0 if item.is_active else 1 }}">
+                <button class="btn btn-secondary btn-small" type="submit">{{ '下架' if item.is_active else '重新上架' }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">暂无符合条件的服务事项。</p>{% endif %}
+  {{ ui.pages('admin.services', filters, page, has_more) }}
+</div>
+{% endblock %}
+

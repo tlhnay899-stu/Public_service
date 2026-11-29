@@ -1,0 +1,58 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}预约详情 {{ booking.number }}{% endblock %}
+{% block portal %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.bookings') }}">预约记录</a> / {{ booking.number }}</nav>
+<header class="page-header">
+  <div><h1>{{ booking.service_name }}</h1><p class="muted">预约编号 {{ booking.number }}</p></div>
+  {{ ui.booking_status(booking.status) }}
+</header>
+<section class="panel stack">
+  <h2>申请资料</h2>
+  <dl class="detail-grid">
+    <div><dt>申请账号</dt><dd>{{ booking.display_name }}（{{ booking.username }}）</dd></div>
+    <div><dt>办理日期</dt><dd>{{ booking.visit_date }} {{ booking.start_time }}–{{ booking.end_time }}</dd></div>
+    <div><dt>联系人</dt><dd>{{ booking.contact }}</dd></div>
+    <div><dt>手机号</dt><dd>{{ booking.phone }}</dd></div>
+    {% for label, value in values %}
+    <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+    <div><dt>提交时间</dt><dd>{{ booking.created_at[:16]|replace('T',' ') }}</dd></div>
+    {% if booking.notes %}<div><dt>补充说明</dt><dd>{{ booking.notes }}</dd></div>{% endif %}
+  </dl>
+</section>
+<section class="panel stack">
+  <h2>处理预约</h2>
+  {% if actions %}
+    <div class="actions">
+    {% for value, label in actions %}
+    <form method="post" action="{{ url_for('admin.booking_action', number=booking.number) }}">
+      {{ ui.csrf() }}
+      <input type="hidden" name="action" value="{{ value }}">
+      <button type="submit" class="btn {{ 'btn-danger' if value == 'reject' else 'btn-primary' }}">{{ label }}</button>
+    </form>
+    {% endfor %}
+    </div>
+  {% elif booking.status == '已确认' %}
+    <p class="muted">办理时段结束后可以标记为已完成。</p>
+  {% else %}
+    <p class="muted">当前状态无需进一步处理。</p>
+  {% endif %}
+</section>
+<section class="panel stack">
+  <h2>处理记录</h2>
+  {% if events %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">状态</th><th scope="col">经办人</th><th scope="col">处理时间</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+      <tr><td>{{ ui.booking_status(event.status) }}</td><td>{{ event.display_name }}</td><td>{{ event.created_at[:16]|replace('T',' ') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">暂无处理记录。</p>{% endif %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,26 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}{{ '编辑公告' if existing else '新增公告' }}{% endblock %}
+{% block portal %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.notices') }}">公告资讯</a> / {{ '编辑公告' if existing else '新增公告' }}</nav>
+<header class="page-header"><h1>{{ '编辑公告' if existing else '新增公告' }}</h1></header>
+<form method="post" class="panel form-card stack">
+  {{ ui.csrf() }}
+  {{ ui.form_error(errors) }}
+  {{ ui.field(values, errors, 'title', '标题', 100, true) }}
+  {{ ui.field(values, errors, 'body', '正文', 5000, true, 9) }}
+  <label class="field">保存状态
+    <select name="publication">
+      {% for value, label in [('draft', '保存为草稿'), ('published', '向市民公开')] %}
+      <option value="{{ value }}"{% if value == values.publication %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {{ ui.field_error(errors, 'publication') }}
+  </label>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">保存公告</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.notices') }}">返回列表</a>
+  </div>
+</form>
+{% endblock %}
+

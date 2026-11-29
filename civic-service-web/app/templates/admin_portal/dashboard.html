@@ -1,0 +1,23 @@
+{% extends "admin_portal/shell.html" %}
+{% block title %}管理工作台{% endblock %}
+{% block portal %}
+<header class="page-header">
+  <h1>管理工作台</h1>
+  <p class="muted">查看预约进度，维护服务事项与公告。</p>
+</header>
+<section class="grid grid-4">
+  {% for label, value, endpoint in metrics %}
+    <a class="card admin-metric" href="{{ url_for(endpoint, status='待确认') if endpoint == 'admin.bookings' else url_for(endpoint) }}">
+      <span>{{ label }}</span><strong>{{ value }}</strong>
+    </a>
+  {% endfor %}
+</section>
+<section class="panel stack">
+  <div class="section-heading">
+    <h2>最近提交的预约</h2>
+    <a href="{{ url_for('admin.bookings') }}">查看全部</a>
+  </div>
+  {% with records=bookings %}{% include "admin_portal/_bookings_table.html" %}{% endwith %}
+</section>
+{% endblock %}
+

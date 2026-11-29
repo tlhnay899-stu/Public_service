@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import csrf, error, status_badge %}
+{% block title %}预约回执 {{ booking.number }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="当前位置"><a href="{{ url_for('citizen.account') }}">我的预约</a><span>预约回执</span></nav>
+<header class="page-header">
+  <div>
+    <h1>预约回执</h1>
+    <p>{{ booking.service_name }} · {{ booking.number }}</p>
+  </div>
+  {{ status_badge(booking.status) }}
+</header>
+<div class="grid grid-2">
+  <section class="card stack">
+    <h2>预约信息</h2>
+    <dl class="detail-grid">
+      <div><dt>预约编号</dt><dd>{{ booking.number }}</dd></div>
+      <div><dt>预约时段</dt><dd>{{ booking.visit_date }} {{ booking.start_time }}–{{ booking.end_time }}</dd></div>
+      {% if booking.location %}<div><dt>办理地点</dt><dd>{{ booking.location }}</dd></div>{% endif %}
+      <div><dt>联系人</dt><dd>{{ booking.contact }}</dd></div>
+      <div><dt>手机号</dt><dd>{{ booking.phone }}</dd></div>
+      {% for label, value in details %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+      {% if booking.notes %}<div><dt>补充说明</dt><dd class="preserve-lines">{{ booking.notes }}</dd></div>{% endif %}
+    </dl>
+  </section>
+  <section class="card stack">
+    <h2>办理进度</h2>
+    {% if booking.status == '待确认' %}
+      <p class="muted">申请已提交，等待工作人员处理。</p>
+    {% elif booking.status == '已确认' %}
+      <p class="muted">请按回执所示时段前往办理。</p>
+    {% endif %}
+    {% if events %}
+      <ol class="stack">
+        {% for event in events %}
+          <li>{{ status_badge(event.status) }} <span class="muted">{{ event.created_at | replace("T", " ") | truncate(16, true, "") }}</span></li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+    {% if can_cancel %}
+      <details class="stack">
+        <summary class="btn">取消预约</summary>
+        <p class="muted">取消后名额将释放。同一账号需要另选时段重新预约。</p>
+        <form method="post" action="{{ url_for('citizen.cancel_booking', number=booking.number) }}">
+          {{ csrf() }}
+          <button class="btn btn-danger" type="submit">确认取消</button>
+        </form>
+      </details>
+    {% endif %}
+  </section>
+</div>
+
+{% if booking.status == '已完成' %}
+<section class="card stack">
+  <h2>服务评价</h2>
+  {% if booking.review_rating is not none %}
+    <p><strong>{{ booking.review_rating }} / 5 分</strong></p>
+    <p class="preserve-lines">{{ booking.review_body }}</p>
+    {% if not booking.review_visible %}<p class="muted">该评价当前未公开展示。</p>{% endif %}
+  {% else %}
+    <p class="muted">评价会展示在服务详情页。请勿填写姓名、手机号等个人信息。</p>
+    <form class="stack" method="post" action="{{ url_for('citizen.submit_review', number=booking.number) }}">
+      {{ csrf() }}
+      <div class="field">
+        <label for="rating">评分</label>
+        <select id="rating" name="rating" required {% if review_errors.rating %}aria-invalid="true" aria-describedby="rating-error"{% endif %}>
+          <option value="">请选择评分</option>
+          {% for score in range(5, 0, -1) %}
+            <option value="{{ score }}" {% if review_values.get("rating") == score|string %}selected{% endif %}>{{ score }} 分</option>
+          {% endfor %}
+        </select>
+        {{ error(review_errors, 'rating') }}
+      </div>
+      <div class="field">
+        <label for="body">评价内容</label>
+        <textarea id="body" name="body" rows="4" maxlength="500" required {% if review_errors.body %}aria-invalid="true" aria-describedby="body-error"{% endif %}>{{ review_values.get("body", "") }}</textarea>
+        {{ error(review_errors, 'body') }}
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">提交评价</button></div>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+

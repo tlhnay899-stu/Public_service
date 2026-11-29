@@ -1,0 +1,25 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro error(errors, name) -%}
+{% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% set color = 'badge-success' if status in ('已确认', '已完成') else 'badge-warning' if status == '待确认' else '' %}
+<span class="badge {{ color }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro service_card(service) -%}
+<article class="card stack">
+  <div class="cluster">
+    <span class="badge">{{ service.category }}</span>
+    {% if service.is_bookable %}<span class="badge badge-success">可在线预约</span>{% endif %}
+  </div>
+  <h3><a href="{{ url_for('citizen.service_detail', service_id=service.id) }}">{{ service.name }}</a></h3>
+  <p class="muted">{{ service.description }}</p>
+  <a class="btn btn-small" href="{{ url_for('citizen.service_detail', service_id=service.id) }}" aria-label="查看事项 {{ service.name }}">查看事项</a>
+</article>
+{%- endmacro %}
+

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import csrf, error %}
+{% block title %}注册市民账号{% endblock %}
+{% block content %}
+<section class="form-card stack">
+  <header class="page-header">
+    <h1>注册市民账号</h1>
+    <p class="muted">注册后可以提交预约、查看回执和评价已完成的服务。</p>
+  </header>
+  <form class="stack" method="post" action="{{ url_for('citizen.register') }}">
+    {{ csrf() }}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <div class="field">
+      <label for="username">账号</label>
+      <input id="username" name="username" value="{{ values.username }}" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required aria-describedby="username-hint{% if errors.username %} username-error{% endif %}">
+      <small class="muted" id="username-hint">使用 3 到 24 个英文字母、数字或下划线。</small>
+      {{ error(errors, 'username') }}
+    </div>
+    <div class="field">
+      <label for="display_name">显示名</label>
+      <input id="display_name" name="display_name" value="{{ values.display_name }}" maxlength="24" required {% if errors.display_name %}aria-invalid="true" aria-describedby="display_name-error"{% endif %}>
+      {{ error(errors, 'display_name') }}
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" minlength="8" maxlength="64" autocomplete="new-password" required aria-describedby="password-hint{% if errors.password %} password-error{% endif %}">
+      <small class="muted" id="password-hint">使用 8 到 64 个字符。</small>
+      {{ error(errors, 'password') }}
+    </div>
+    <div class="field">
+      <label for="confirm_password">确认密码</label>
+      <input id="confirm_password" name="confirm_password" type="password" maxlength="64" autocomplete="new-password" required {% if errors.confirm_password %}aria-invalid="true" aria-describedby="confirm_password-error"{% endif %}>
+      {{ error(errors, 'confirm_password') }}
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">注册</button>
+      <a class="btn" href="{{ url_for('citizen.login', next=next_url) }}">已有账号，前往登录</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

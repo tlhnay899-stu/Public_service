@@ -1,0 +1,44 @@
+{% extends "admin_portal/shell.html" %}
+{% import "admin_portal/_components.html" as ui with context %}
+{% block title %}公告管理{% endblock %}
+{% block portal %}
+<header class="page-header">
+  <div><h1>公告资讯</h1><p class="muted">保存草稿或发布消息。已撤下的公告可继续编辑。</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.edit_notice') }}">新增公告</a>
+</header>
+<form class="panel filters" method="get" action="{{ url_for('admin.notices') }}">
+  {{ ui.search('标题或正文', filters.q) }}
+  {{ ui.select_filter('status', '发布状态', [('published', '已发布'), ('draft', '草稿')], filters.status) }}
+  {{ ui.filter_buttons('admin.notices') }}
+</form>
+<div class="panel stack">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">标题</th><th scope="col">状态</th><th scope="col">发布时间</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+      {% for item in rows %}
+      <tr>
+        <td><strong>{{ item.title }}</strong></td>
+        <td>{{ ui.status('已发布', 'success') if item.published_at else ui.status('草稿') }}</td>
+        <td>{{ item.published_at[:16]|replace('T', ' ') if item.published_at else '—' }}</td>
+        <td>
+          <div class="cluster">
+            <a class="btn btn-secondary btn-small" href="{{ url_for('admin.edit_notice', notice_id=item.id) }}">编辑</a>
+            <form method="post" action="{{ url_for('admin.notice_publication', notice_id=item.id) }}">
+              {{ ui.csrf() }}
+              <input type="hidden" name="publication" value="{{ 'draft' if item.published_at else 'published' }}">
+              <button class="btn btn-secondary btn-small" type="submit">{{ '撤下' if item.published_at else '发布' }}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">暂无符合条件的公告。</p>{% endif %}
+  {{ ui.pages('admin.notices', filters, page, has_more) }}
+</div>
+{% endblock %}
+

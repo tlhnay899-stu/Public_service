@@ -1,0 +1,69 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro status(label, tone='') -%}
+<span class="badge{% if tone %} badge-{{ tone }}{% endif %}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro booking_status(label) -%}
+{{ status(label, 'success' if label in ['已确认', '已完成'] else ('warning' if label == '待确认' else '')) }}
+{%- endmacro %}
+
+{% macro search(label, value) -%}
+<label class="field">关键字
+  <input type="search" name="q" value="{{ value }}" placeholder="{{ label }}" maxlength="120">
+</label>
+{%- endmacro %}
+
+{% macro select_filter(name, label, options, selected) -%}
+<label class="field">{{ label }}
+  <select name="{{ name }}">
+    <option value="">全部</option>
+    {% for value, title in options %}
+      <option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ title }}</option>
+    {% endfor %}
+  </select>
+</label>
+{%- endmacro %}
+
+{% macro filter_buttons(endpoint) -%}
+<div class="actions">
+  <button class="btn btn-primary" type="submit">筛选</button>
+  <a class="btn btn-secondary" href="{{ url_for(endpoint) }}">清除</a>
+</div>
+{%- endmacro %}
+
+{% macro pages(endpoint, filters, page, has_more) -%}
+{% if page > 1 or has_more %}
+<nav class="cluster" aria-label="列表分页">
+  {% if page > 1 %}
+    <a class="btn btn-secondary btn-small" href="{{ url_for(endpoint, page=page-1, **filters) }}">上一页</a>
+  {% endif %}
+  <span class="muted">第 {{ page }} 页</span>
+  {% if has_more %}
+    <a class="btn btn-secondary btn-small" href="{{ url_for(endpoint, page=page+1, **filters) }}">下一页</a>
+  {% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+{% if name in errors %}<small class="field-error" id="{{ name }}-error">{{ errors[name] }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro field(values, errors, name, label, max, required=false, lines=0) -%}
+<label class="field">{{ label }}
+  {% if lines %}
+    <textarea name="{{ name }}" rows="{{ lines }}" maxlength="{{ max }}"{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>{{ values.get(name) or '' }}</textarea>
+  {% else %}
+    <input name="{{ name }}" value="{{ values.get(name) or '' }}" maxlength="{{ max }}"{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% endif %}
+  {{ field_error(errors, name) }}
+</label>
+{%- endmacro %}
+
+{% macro form_error(errors) -%}
+{% if errors %}<div class="notice notice-error" role="alert">请检查标出的输入项，再保存。</div>{% endif %}
+{%- endmacro %}
+

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "citizen/ui.html" import csrf, status_badge %}
+{% block title %}个人中心{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>个人中心</h1>
+  <p class="muted">{{ g.user.display_name }}，可以在这里查看预约记录与办理进度。</p>
+</header>
+{% if g.user.role == 'citizen' %}
+<section class="card stack" aria-labelledby="my-bookings">
+  <div class="section-heading cluster">
+    <h2 id="my-bookings">我的预约</h2>
+    <a class="btn btn-primary" href="{{ url_for('citizen.services', method='book') }}">查看可预约事项</a>
+  </div>
+  <form class="filters" method="get" action="{{ url_for('citizen.account') }}">
+    <div class="field">
+      <label for="status">预约状态</label>
+      <select id="status" name="status">
+        <option value="">全部状态</option>
+        {% for option in statuses %}
+          <option value="{{ option }}" {% if status == option %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">筛选</button>
+  </form>
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">预约编号</th><th scope="col">服务事项</th><th scope="col">预约时段</th><th scope="col">办理状态</th><th scope="col">预约操作</th></tr></thead>
+      <tbody>
+      {% for item in bookings %}
+        <tr>
+          <td>{{ item.number }}</td>
+          <td>{{ item.service_name }}</td>
+          <td>{{ item.visit_date }} {{ item.start_time }}–{{ item.end_time }}</td>
+          <td>{{ status_badge(item.status) }}</td>
+          <td><a href="{{ url_for('citizen.booking_detail', number=item.number) }}">{{ "提交评价" if item.status == "已完成" and not item.review_rating else "查看回执" }}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">{{ "没有符合当前筛选条件的预约。" if status else "你还没有提交预约。" }}</p>{% endif %}
+</section>
+{% endif %}
+<section class="card stack" aria-labelledby="profile">
+  <h2 id="profile">个人资料</h2>
+  <p class="muted">登录账号 {{ g.user.username }}</p>
+  <form class="filters" method="post" action="{{ url_for('citizen.profile') }}">
+    {{ csrf() }}
+    <div class="field">
+      <label for="display_name">显示名</label>
+      <input id="display_name" name="display_name" value="{{ display_name if display_name is not none else g.user.display_name }}" maxlength="24" required>
+      {% if profile_error %}<p class="field-error" role="alert">{{ profile_error }}</p>{% endif %}
+    </div>
+    <button class="btn" type="submit">保存资料</button>
+  </form>
+</section>
+{% endblock %}
+
